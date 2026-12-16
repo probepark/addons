@@ -184,6 +184,9 @@ MAX_SILENT_PERIOD = 120  # seconds without data = connection problem
 
 
 # 로깅 함수
+_SHORT_PLUG_WARNED: set = set()
+
+
 def log(string: str, level: str = "INFO") -> None:
     date = time.strftime("%Y-%m-%d %p %I:%M:%S", time.localtime(time.time()))
     print(f"[{date}] [{level}] {string}", flush=True)
@@ -579,7 +582,12 @@ class DeviceHandler:
             current_hi_hex = packet[offset + 2:offset + 4]
             current_lo_hex = packet[offset + 4:offset + 6]
             if len(state_hex) < 2:
-                log(f"plug_{rid:02d}_{id:02d} 상태 바이트 없음, packet={packet}", "WARNING")
+                # 짧은 상태 패킷은 정상적으로 자주 온다(슬롯 수보다 짧은 응답). WARNING 으로 찍으면
+                # HAOS 저널이 15분마다 25MB 씩 넘어가서 USB 부팅 디스크를 갉아먹는다 → 모양별 1회만 경고.
+                shape = f"{rid:02d}_{id:02d}_{len(packet)}"
+                if shape not in _SHORT_PLUG_WARNED:
+                    _SHORT_PLUG_WARNED.add(shape)
+                    log(f"plug_{rid:02d}_{id:02d} 상태 바이트 없음(이후 같은 길이는 생략), packet={packet}", "WARNING")
                 continue
             state_byte = int(state_hex, 16)
             onoff = "ON" if state_byte & 1 else "OFF"
