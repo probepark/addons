@@ -1,5 +1,8 @@
 수정 사항 Changelog
 
+v 0.0.28
+- 짧은 플러그 상태 패킷 경고(`상태 바이트 없음`)를 플러그·패킷 길이별로 한 번만 찍음. 이전엔 패킷마다 WARNING 을 찍어서 HAOS 저널이 15분마다 25MB 씩 넘어가고 USB 부팅 디스크 쓰기가 늘었음
+
 v 0.0.27
 - HA 재시작(`homeassistant/status` = online) 후 장치 재등록·상태 재발행. 이전엔 discovery/state를 retain 없이 한 번만 보내서 HA Core 재시작마다 월패드 엔티티가 unavailable로 남고 애드온을 재시작해야 복구됐음
 
